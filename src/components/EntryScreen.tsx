@@ -3,13 +3,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { ChatBot } from './chatbot/ChatContainer';
 
 interface EntryScreenProps {
   onLogin: () => void;
   onSignup: () => void;
+  onOpenChat?: () => void;
 }
 
-export function EntryScreen({ onLogin, onSignup }: EntryScreenProps) {
+export function EntryScreen({ onLogin, onSignup, onOpenChat }: EntryScreenProps) {
+  const [showChat, setShowChat] = useState(false);
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center p-4">
       <div className="max-w-md w-full space-y-8">
@@ -95,15 +98,16 @@ export function EntryScreen({ onLogin, onSignup }: EntryScreenProps) {
             <p className="text-xs text-gray-600">Scan Menu</p>
           </div>
           
-          <div className="text-center">
-            <div className="w-10 h-10 bg-alervio-primary rounded-lg flex items-center justify-center mx-auto mb-2">
+          <button type="button" onClick={() => onOpenChat?.()} className="text-center focus:outline-none">
+            <div className="w-10 h-10 bg-alervio-primary rounded-lg flex items-center justify-center mx-auto mb-2 cursor-pointer hover:opacity-90 transition">
               <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
               </svg>
             </div>
             <p className="text-xs text-gray-600">Chat</p>
-          </div>
+          </button>
         </div>
+
 
         {/* Footer */}
         <p className="text-center text-xs text-gray-500 mt-8">
