@@ -123,22 +123,42 @@
 
 /* Alervio Custom Colors from Design Doc */
 :root {
-  --alervio-primary: #2C3988;
-  --alervio-accent: #09C1F3;
-  --alervio-safe: #6CBE45;
-  --alervio-avoid: #F59E0B;
-  --alervio-danger: #EF5C55;
-  --alervio-neutral: #B4CCD3;
-  --alervio-neutral-dark: #9AB7C1;
+  --alervio-primary: #2c3988;
+  --alervio-accent: #09c1f3;
+  --alervio-safe: #6cbe45;
+  --alervio-avoid: #f59e0b;
+  --alervio-danger: #ef5c55;
+  --alervio-neutral: #b4ccd3;
+  --alervio-neutral-dark: #9ab7c1;
 }
 
-.text-alervio-primary { color: var(--alervio-primary); }
-.bg-alervio-primary { background-color: var(--alervio-primary); }
-.text-alervio-accent { color: var(--alervio-accent); }
-.bg-alervio-accent { background-color: var(--alervio-accent); }
-.text-alervio-safe { color: var(--alervio-safe); }
-.bg-alervio-safe { background-color: var(--alervio-safe); }
-.text-alervio-avoid { color: var(--alervio-avoid); }
-.bg-alervio-avoid { background-color: var(--alervio-avoid); }
-.text-alervio-danger { color: var(--alervio-danger); }
-.bg-alervio-danger { background-color: var(--alervio-danger); }
+.text-alervio-primary {
+  color: var(--alervio-primary);
+}
+.bg-alervio-primary {
+  background-color: var(--alervio-primary);
+}
+.text-alervio-accent {
+  color: var(--alervio-accent);
+}
+.bg-alervio-accent {
+  background-color: var(--alervio-accent);
+}
+.text-alervio-safe {
+  color: var(--alervio-safe);
+}
+.bg-alervio-safe {
+  background-color: var(--alervio-safe);
+}
+.text-alervio-avoid {
+  color: var(--alervio-avoid);
+}
+.bg-alervio-avoid {
+  background-color: var(--alervio-avoid);
+}
+.text-alervio-danger {
+  color: var(--alervio-danger);
+}
+.bg-alervio-danger {
+  background-color: var(--alervio-danger);
+}
