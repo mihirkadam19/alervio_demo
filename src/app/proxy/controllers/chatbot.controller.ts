@@ -1,19 +1,19 @@
 import { ChatOpenAI } from "@langchain/openai";
 import { ChatPromptTemplate } from "@langchain/core/prompts";
-import { weatherApiTool, googlePlacesApiTool } from "../tools/openAI.tools";
+import { googlePlacesApiTool } from "../tools/openAI.tools";
 
 // Create shared model and chain once per runtime
 const model = new ChatOpenAI({ 
   modelName: "gpt-4o-mini", 
   apiKey: process.env.OPENAI_API_KEY,
-  temperature: 0.7
+  temperature: 1
 });
 
 
-const llmwithtools = model.bindTools([weatherApiTool, googlePlacesApiTool]);
+const llmwithtools = model.bindTools([googlePlacesApiTool]);
 
 const prompt = ChatPromptTemplate.fromMessages([
-  ["system", "You are a helpful assistant about safe dining."],
+  ["system", "You are a helpful assistant about safe dining. Do not entertain the user for anything other dining."],
   ["human", "{input}"],
 ]);
 
@@ -28,12 +28,10 @@ export async function generateChatResponse(input: string): Promise<string> {
       // Execute the tool calls
       const toolResults = await Promise.all(
         response.tool_calls.map(async (toolCall) => {
-          if (toolCall.name === 'weatherApi') {
-            return await weatherApiTool.invoke(toolCall.args);
-          } else if (toolCall.name === 'googlePlacesApi') {
+          if (toolCall.name === 'googlePlacesApi') {
             return await googlePlacesApiTool.invoke(toolCall.args);
           }
-          return 'Tool not found';
+          return 'Sorry, I could not find the information you are looking for.';
         })
       );
       
