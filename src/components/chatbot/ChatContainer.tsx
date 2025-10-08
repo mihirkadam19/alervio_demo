@@ -1,0 +1,117 @@
+'use client';
+
+import { useEffect, useRef, useState } from 'react';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { ChatMessage as ChatMessageType } from '@/types';
+
+export function ChatBot() {
+  const [messages, setMessages] = useState<ChatMessageType[]>([{
+    id: 'welcome',
+    type: 'assistant',
+    content: 'Hi! Ask me about safe dining options, allergens, or menus.',
+    timestamp: new Date()
+  }]);
+
+  
+  const [input, setInput] = useState('');
+  const [isSending, setIsSending] = useState(false);
+  const endRef = useRef<HTMLDivElement | null>(null);
+
+  const scrollToBottom = () => {
+    endRef.current?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  useEffect(() => {
+    scrollToBottom();
+  }, [messages.length]);
+
+  const handleSend = async () => {
+    const trimmed = input.trim();
+    if (!trimmed || isSending) return;
+
+    const userMessage: ChatMessageType = {
+      id: 'msg-' + Date.now(),
+      type: 'user',
+      content: trimmed,
+      timestamp: new Date()
+    };
+
+    setMessages(prev => [...prev, userMessage]);
+    setInput('');
+    setIsSending(true);
+
+    try {
+      const res = await fetch('/proxy/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ input: trimmed })
+      });
+      const data = await res.json();
+      const assistantMessage: ChatMessageType = {
+        id: 'msg-' + (Date.now() + 1),
+        type: 'assistant',
+        content: data?.text || 'Sorry, I could not generate a response.',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, assistantMessage]);
+    } catch (e: any) {
+        console.log(e);
+      const errorMessage: ChatMessageType = {
+        id: 'msg-' + (Date.now() + 2),
+        type: 'assistant',
+        content: 'Error contacting the chat service.',
+        timestamp: new Date()
+      };
+      setMessages(prev => [...prev, errorMessage]);
+    } finally {
+      setIsSending(false);
+    }
+  };
+
+  const handleKeyDown: React.KeyboardEventHandler<HTMLInputElement> = (e) => {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      handleSend();
+    }
+  };
+
+  return (
+    <div className="w-full h-full max-w-2xl mx-auto">
+      <Card className="h-[70vh] flex flex-col">
+        <CardContent className="p-0 h-full flex flex-col">
+          {/* Messages Area */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gray-50">
+            {messages.map(m => (
+              <div key={m.id} className={`flex ${m.type === 'user' ? 'justify-end' : 'justify-start'}`}>
+                <div className={`${m.type === 'user' ? 'bg-alervio-primary text-white' : 'bg-white text-gray-800'} rounded-lg px-3 py-2 shadow-sm max-w-[80%]`}>
+                  <div className="text-sm whitespace-pre-wrap">{m.content}</div>
+                </div>
+              </div>
+            ))}
+            <div ref={endRef} />
+          </div>
+
+          {/* Input Area */}
+          <div className="border-t bg-white p-3 flex items-center gap-2">
+            <Input
+              value={input}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={handleKeyDown}
+              placeholder="Type your message..."
+              disabled={isSending}
+            />
+            <Button onClick={handleSend} disabled={isSending || input.trim().length === 0} className="bg-alervio-primary hover:bg-alervio-primary/90">
+              {isSending ? 'Sending...' : 'Send'}
+            </Button>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
+
+export default ChatBot;
+
+

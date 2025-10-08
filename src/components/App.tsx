@@ -6,9 +6,10 @@ import { LoginForm } from './LoginForm';
 import { SignupForm } from './SignupForm';
 import { ProfileBuilder } from './ProfileBuilder';
 import { AlervioIdSuccess } from './AlervioIdSuccess';
+import ChatBot from './chatbot/ChatContainer';
 import { User, LoginForm as LoginFormType, SignupForm as SignupFormType, ProfileForm, UserProfile } from '@/types';
 
-type AppFlow = 'entry' | 'login' | 'signup' | 'profile' | 'success' | 'main';
+type AppFlow = 'entry' | 'login' | 'signup' | 'profile' | 'success' | 'main' | 'chat';
 
 export function App() {
   const [currentFlow, setCurrentFlow] = useState<AppFlow>('entry');
@@ -125,6 +126,7 @@ export function App() {
         <EntryScreen 
           onLogin={() => setCurrentFlow('login')}
           onSignup={() => setCurrentFlow('signup')}
+          onOpenChat={() => setCurrentFlow('chat')}
         />
       );
 
@@ -187,6 +189,13 @@ export function App() {
               </div>
             )}
           </div>
+        </div>
+      );
+
+    case 'chat':
+      return (
+        <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center p-4">
+          <ChatBot />
         </div>
       );
 
