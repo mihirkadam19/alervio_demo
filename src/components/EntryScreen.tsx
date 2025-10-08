@@ -1,8 +1,9 @@
-'use client';
+"use client";
 
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import ScanMenuButton from "@/components/ScanMenuButton"; // ✅ your new working scan feature
 import { ChatBot } from './chatbot/ChatContainer';
 
 interface EntryScreenProps {
@@ -37,8 +38,18 @@ export function EntryScreen({ onLogin, onSignup, onOpenChat }: EntryScreenProps)
           <CardContent className="p-6">
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 bg-alervio-accent rounded-full flex items-center justify-center">
-                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+                <svg
+                  className="w-6 h-6 text-white"
+                  fill="none"
+                  stroke="currentColor"
+                  viewBox="0 0 24 24"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    strokeWidth={2}
+                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                  />
                 </svg>
               </div>
               <div className="flex-1">
@@ -60,15 +71,15 @@ export function EntryScreen({ onLogin, onSignup, onOpenChat }: EntryScreenProps)
 
         {/* Action Buttons */}
         <div className="space-y-4">
-          <Button 
+          <Button
             onClick={onSignup}
             className="w-full bg-alervio-primary hover:bg-alervio-primary/90 text-white py-3 text-lg font-medium rounded-lg shadow-lg"
             size="lg"
           >
             Get Started
           </Button>
-          
-          <Button 
+
+          <Button
             onClick={onLogin}
             variant="outline"
             className="w-full border-alervio-primary text-alervio-primary hover:bg-alervio-primary hover:text-white py-3 text-lg font-medium rounded-lg"
@@ -80,28 +91,44 @@ export function EntryScreen({ onLogin, onSignup, onOpenChat }: EntryScreenProps)
 
         {/* Features Preview */}
         <div className="grid grid-cols-3 gap-4 mt-8">
+          {/* Discover */}
           <div className="text-center">
             <div className="w-10 h-10 bg-alervio-safe rounded-lg flex items-center justify-center mx-auto mb-2">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"
+                />
               </svg>
             </div>
             <p className="text-xs text-gray-600">Discover</p>
           </div>
-          
-          <div className="text-center">
-            <div className="w-10 h-10 bg-alervio-accent rounded-lg flex items-center justify-center mx-auto mb-2">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z" />
-              </svg>
-            </div>
-            <p className="text-xs text-gray-600">Scan Menu</p>
-          </div>
-          
+
+          {/* ✅ Working Scan Menu Button */}
+          <ScanMenuButton />
+
+          {/* Chat */}
           <button type="button" onClick={() => onOpenChat?.()} className="text-center focus:outline-none">
             <div className="w-10 h-10 bg-alervio-primary rounded-lg flex items-center justify-center mx-auto mb-2 cursor-pointer hover:opacity-90 transition">
-              <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+              <svg
+                className="w-5 h-5 text-white"
+                fill="none"
+                stroke="currentColor"
+                viewBox="0 0 24 24"
+              >
+                <path
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  strokeWidth={2}
+                  d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"
+                />
               </svg>
             </div>
             <p className="text-xs text-gray-600">Chat</p>
