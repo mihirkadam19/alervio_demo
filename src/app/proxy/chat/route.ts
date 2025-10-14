@@ -7,8 +7,8 @@ export async function POST(req: NextRequest) {
     if (!input || typeof input !== 'string') {
       return Response.json({ error: 'Invalid input' }, { status: 400 });
     }
-    const text = await generateChatResponse(input);
-    return Response.json({ text });
+    const response = await generateChatResponse(input);
+    return Response.json(response);
   } catch (err: any) {
     //console.log(err.message);
     return Response.json({ error: err?.message || 'Unexpected error' }, { status: 500 });

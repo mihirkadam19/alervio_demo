@@ -86,7 +86,18 @@ export interface ChatMessage {
   type: 'user' | 'assistant';
   content: string;
   timestamp: Date;
-  restaurants?: Restaurant[];
+  restaurants?: RestaurantData[];
+}
+
+export interface RestaurantData {
+  name: string;
+  address: string;
+  rating: number;
+  reviews: number;
+  openNow: string;
+  location: string;
+  imageSrc: string;
+  placeId: string;
 }
 
 // UI State types
