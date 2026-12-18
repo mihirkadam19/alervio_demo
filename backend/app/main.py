@@ -1,9 +1,19 @@
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# Load API keys from the repo-root .env (shared with the Next.js app) before
+# importing modules that read them.
+load_dotenv(Path(__file__).resolve().parents[2] / ".env")
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
 from transformers import pipeline
 import spacy
 import re
+
+from .chatbot import router as chat_router
 
 # -------------------- FASTAPI APP SETUP --------------------
 app = FastAPI(
@@ -20,6 +30,8 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+app.include_router(chat_router)
 
 # -------------------- LOAD MODELS --------------------
 nlp = spacy.load("en_core_web_sm")
