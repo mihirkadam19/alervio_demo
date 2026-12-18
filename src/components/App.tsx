@@ -7,6 +7,7 @@ import { SignupForm } from './SignupForm';
 import { ProfileBuilder } from './ProfileBuilder';
 import { AlervioIdSuccess } from './AlervioIdSuccess';
 import ChatBot from './chatbot/ChatContainer';
+import { DEMO_USER, DEMO_PROFILE } from '@/data/demoProfile';
 import { User, LoginForm as LoginFormType, SignupForm as SignupFormType, ProfileForm, UserProfile } from '@/types';
 
 type AppFlow = 'entry' | 'login' | 'signup' | 'profile' | 'success' | 'main' | 'chat';
@@ -14,8 +15,9 @@ type AppFlow = 'entry' | 'login' | 'signup' | 'profile' | 'success' | 'main' | '
 export function App() {
   const [currentFlow, setCurrentFlow] = useState<AppFlow>('entry');
   const [isLoading, setIsLoading] = useState(false);
-  const [user, setUser] = useState<User | null>(null);
-  const [profile, setProfile] = useState<UserProfile | null>(null);
+  // Seeded with demo data; login/signup and the profile builder overwrite these.
+  const [user, setUser] = useState<User | null>(DEMO_USER);
+  const [profile, setProfile] = useState<UserProfile | null>(DEMO_PROFILE);
 
   // Mock authentication functions
   const handleLogin = async (data: LoginFormType) => {
@@ -195,7 +197,7 @@ export function App() {
     case 'chat':
       return (
         <div className="min-h-screen bg-gradient-to-br from-blue-50 to-cyan-50 flex items-center justify-center p-4">
-          <ChatBot />
+          <ChatBot profile={profile} />
         </div>
       );
 

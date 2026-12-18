@@ -4,10 +4,14 @@ import { useEffect, useRef, useState } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ChatMessage as ChatMessageType } from '@/types';
+import { ChatMessage as ChatMessageType, UserProfile } from '@/types';
 import RestaurantContainer from './RestaurantContainer';
 
-export function ChatBot() {
+interface ChatBotProps {
+  profile?: UserProfile | null;
+}
+
+export function ChatBot({ profile }: ChatBotProps) {
   const [messages, setMessages] = useState<ChatMessageType[]>([{
     id: 'welcome',
     type: 'assistant',
@@ -47,7 +51,7 @@ export function ChatBot() {
       const res = await fetch('/proxy/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ input: trimmed })
+        body: JSON.stringify(profile ? { input: trimmed, profile } : { input: trimmed })
       });
       const data = await res.json();
       console.log('Chat response data:', data);
