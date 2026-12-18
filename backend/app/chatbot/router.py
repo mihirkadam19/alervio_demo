@@ -3,27 +3,14 @@ from typing import Any, Optional
 
 from fastapi import APIRouter, HTTPException
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
-from pydantic import BaseModel, Field
 
 from .agent import agent
+from .schemas import ChatRequest, ChatResponse
 
 router = APIRouter(tags=["chat"])
 
 # Safety cap on graph steps (agent <-> tool round trips) per request.
 RECURSION_LIMIT = 10
-
-
-class ChatRequest(BaseModel):
-    input: str = Field(..., min_length=1, max_length=4000)
-    thread_id: Optional[str] = Field(
-        None, description="Conversation id. Omit to start a new conversation."
-    )
-
-
-class ChatResponse(BaseModel):
-    text: str
-    restaurants: Optional[list[dict[str, Any]]] = None
-    thread_id: str
 
 
 def _text_of(msg: AIMessage) -> str:
@@ -39,10 +26,13 @@ async def chat(req: ChatRequest) -> ChatResponse:
     thread_id = req.thread_id or str(uuid.uuid4())
     config = {"configurable": {"thread_id": thread_id}, "recursion_limit": RECURSION_LIMIT}
 
+    update: dict[str, Any] = {"messages": [HumanMessage(req.input.strip())]}
+    if req.profile is not None:
+        # Stored in graph state, so later turns on this thread can omit it.
+        update["profile"] = req.profile.model_dump()
+
     try:
-        result = await agent.ainvoke(
-            {"messages": [HumanMessage(req.input.strip())]}, config=config
-        )
+        result = await agent.ainvoke(update, config=config)
     except Exception as e:  # surface LLM/graph failures as a clean 500
         raise HTTPException(status_code=500, detail=f"Chat agent failed: {e}") from e
 
