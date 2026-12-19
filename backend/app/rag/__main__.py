@@ -1,6 +1,8 @@
-"""Print the chunks produced for a recipe PDF.
+"""Inspect chunks for a recipe PDF, or rebuild the recipe index.
 
-Usage (from backend/):  python -m app.rag path/to/recipes.pdf [--recipe-name NAME]
+Usage (from backend/):
+    python -m app.rag path/to/recipes.pdf [--recipe-name NAME]   print the chunks
+    python -m app.rag --index                                      re-embed backend/data/recipes
 """
 
 import argparse
@@ -10,15 +12,29 @@ import sys
 from .chunker import chunk_recipe_pdf
 
 sys.stdout.reconfigure(encoding="utf-8")
-ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-ap.add_argument("pdf")
+ap = argparse.ArgumentParser(description="Inspect recipe chunks or rebuild the recipe index.")
+ap.add_argument("pdf", nargs="?")
+ap.add_argument("--index", action="store_true", help="rebuild the recipe vector index")
 ap.add_argument("--recipe-name")
 ap.add_argument("--chunk-size", type=int, default=1000)
 ap.add_argument("--chunk-overlap", type=int, default=150)
 args = ap.parse_args()
 
-for d in chunk_recipe_pdf(
-    args.pdf, recipe_name=args.recipe_name, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap
-):
-    meta = {k: v for k, v in d.metadata.items() if k != "text"}
-    print("=" * 70 + "\n" + json.dumps(meta) + "\n" + "-" * 70 + "\n" + d.page_content)
+if args.index:
+    from pathlib import Path
+
+    from dotenv import load_dotenv
+
+    load_dotenv(Path(__file__).resolve().parents[3] / ".env")
+    from .retriever import INDEX_PATH, RECIPES_DIR, build_index
+
+    store = build_index(force=True)
+    print(f"Indexed {len(store.store)} chunks from {RECIPES_DIR} into {INDEX_PATH}")
+elif args.pdf:
+    for d in chunk_recipe_pdf(
+        args.pdf, recipe_name=args.recipe_name, chunk_size=args.chunk_size, chunk_overlap=args.chunk_overlap
+    ):
+        meta = {k: v for k, v in d.metadata.items() if k != "text"}
+        print("=" * 70 + "\n" + json.dumps(meta) + "\n" + "-" * 70 + "\n" + d.page_content)
+else:
+    ap.print_help()
