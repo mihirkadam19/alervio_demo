@@ -20,10 +20,17 @@ export interface DietaryLifestyle {
   description: string;
 }
 
+export interface HealthCondition {
+  id: string;
+  name: string; // e.g. "Type 2 diabetes"
+  notes?: string; // e.g. "limit carbs to 45g per meal"
+}
+
 export interface UserProfile {
   userId: string;
   allergens: AllergenProfile[];
   dietaryLifestyles: DietaryLifestyle[];
+  healthConditions?: HealthCondition[];
   alervioId?: string;
   isComplete: boolean;
   createdAt: Date;

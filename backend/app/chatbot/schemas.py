@@ -20,6 +20,12 @@ class DietaryLifestyle(BaseModel):
     description: Optional[str] = Field(None, max_length=200)
 
 
+class HealthCondition(BaseModel):
+    id: Optional[str] = Field(None, max_length=80)
+    name: str = Field(..., min_length=1, max_length=80)  # e.g. "Type 2 diabetes"
+    notes: Optional[str] = Field(None, max_length=200)  # e.g. "limit carbs to 45g per meal"
+
+
 class UserProfile(BaseModel):
     """The user's dietary profile. Extra frontend fields (userId, alervioId, dates) are ignored."""
 
@@ -28,6 +34,9 @@ class UserProfile(BaseModel):
     allergens: list[Allergen] = Field(default_factory=list, max_length=50)
     dietary_lifestyles: list[DietaryLifestyle] = Field(
         default_factory=list, max_length=20, alias="dietaryLifestyles"
+    )
+    health_conditions: list[HealthCondition] = Field(
+        default_factory=list, max_length=20, alias="healthConditions"
     )
 
 

@@ -12,3 +12,7 @@ class AgentState(TypedDict):
     # Recipe routing: set by the chatbot, cleared by the retrieval agent.
     needs_recipes: NotRequired[bool]
     recipe_query: NotRequired[Optional[str]]
+    # Recipes found by the retrieval agent (RecipeHit as dicts); None if the library failed.
+    recipes: NotRequired[Optional[list[dict]]]
+    # Health agent's analysis of those recipes (Analysis as a dict); None if it did not run or failed.
+    analysis: NotRequired[Optional[dict]]

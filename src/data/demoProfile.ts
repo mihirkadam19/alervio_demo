@@ -31,6 +31,10 @@ export const DEMO_PROFILE: UserProfile = {
     allergen('lactose', 'mild'),     // intolerance: small amounts OK
   ],
   dietaryLifestyles: [lifestyle('pescatarian')],
+  healthConditions: [
+    { id: 'type-2-diabetes', name: 'Type 2 diabetes', notes: 'watches carbs and added sugar' },
+    { id: 'hypertension', name: 'High blood pressure', notes: 'limits sodium' },
+  ],
   alervioId: 'ALV-7KQ-M3XP-2N8D',
   isComplete: true,
   createdAt: new Date('2025-09-14T10:35:00Z'),

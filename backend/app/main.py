@@ -14,6 +14,9 @@ import spacy
 import re
 
 from .chatbot import router as chat_router
+from .chatbot.logging_utils import setup_logging
+
+setup_logging()
 
 # -------------------- FASTAPI APP SETUP --------------------
 app = FastAPI(

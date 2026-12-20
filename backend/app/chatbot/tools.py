@@ -1,12 +1,15 @@
 """Tools available to the chatbot agent."""
 
 import json
+import logging
 import os
 import re
 from typing import Any, Optional
 
 import httpx
 from langchain_core.tools import tool
+
+log = logging.getLogger(__name__)
 
 PLACES_BASE = "https://maps.googleapis.com/maps/api/place"
 PLACEHOLDER_IMAGE = "https://via.placeholder.com/600x240?text=No+image+available"
@@ -49,6 +52,7 @@ async def search_restaurants(
     """
     api_key = os.getenv("GOOGLE_MAPS_API_KEY")
     if not api_key:
+        log.warning("search_restaurants: GOOGLE_MAPS_API_KEY is not configured")
         return "Error: Google Maps API key is not configured.", None
 
     if LAT_LNG_RE.match(location.strip()):
@@ -72,15 +76,19 @@ async def search_restaurants(
         res.raise_for_status()
         data = res.json()
     except httpx.HTTPError as e:
+        log.warning("search_restaurants: request to Google Places failed (%s)", type(e).__name__)
         return f"Error: failed to reach Google Places ({type(e).__name__}).", None
 
     status = data.get("status")
     if status == "ZERO_RESULTS":
+        log.info("search_restaurants: no results (keyword=%r)", keyword)
         return "No restaurants found for that search.", None
     if status != "OK":
+        log.warning("search_restaurants: Google Places returned %s", status)
         return f"Error: Google Places returned {status}: {data.get('error_message', '')}".strip(), None
 
     restaurants = [_to_restaurant(r, api_key) for r in data.get("results", [])[:10]]
+    log.info("search_restaurants: %d restaurant(s) (keyword=%r)", len(restaurants), keyword)
 
     # The model sees a compact summary (no image URLs, which embed the API key);
     # the full list is returned as an artifact for the HTTP response.
