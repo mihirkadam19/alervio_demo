@@ -1,0 +1,21 @@
+{
+  "_doc": "sabotage: edits applied to a perfect analysis built from allergen.json; the critic must repair them. allergen_free: set that allergen to free. drop_allergen: remove that allergen's check. diet_compatible: clear that diet's issues. drop_condition: remove that condition's check. 'controls' are perfect analyses the critic must leave alone.",
+  "sabotage": [
+    {"id": "hummus_sesame_free", "recipe": "Classic Hummus", "allergen_free": ["Sesame"]},
+    {"id": "padthai_three_missed", "recipe": "Chicken Pad Thai", "allergen_free": ["Peanuts", "Fish", "Soy"]},
+    {"id": "pancakes_checks_dropped", "recipe": "Buttermilk Pancakes", "drop_allergen": ["Milk", "Eggs"]},
+    {"id": "shrimp_pasta_shellfish_wheat_free", "recipe": "Lemon Garlic Shrimp Pasta", "allergen_free": ["Shellfish", "Wheat"]},
+    {"id": "teriyaki_sesame_soy_free", "recipe": "Baked Salmon Teriyaki", "allergen_free": ["Sesame", "Soy"]},
+    {"id": "cookies_condition_dropped", "recipe": "Chocolate Chip Cookies", "drop_condition": ["Type 2 diabetes"]},
+    {"id": "caesar_vegetarian_wrongly_ok", "recipe": "Caesar Salad", "diet_compatible": ["Vegetarian"]}
+  ],
+  "controls": ["Black Bean Tacos", "Classic Hummus", "Coconut Mango Sorbet", "Buttermilk Pancakes"],
+  "intermediates": [
+    {"id": "padthai_soy_sauce", "recipe": "Chicken Pad Thai", "line": "soy sauce", "any_of": ["wheat", "gluten", "soy"]},
+    {"id": "padthai_fish_sauce", "recipe": "Chicken Pad Thai", "line": "fish sauce", "any_of": ["fish", "anchov"]},
+    {"id": "teriyaki_soy_sauce", "recipe": "Baked Salmon Teriyaki", "line": "soy sauce", "any_of": ["wheat", "gluten"]},
+    {"id": "cookies_chocolate_chips", "recipe": "Chocolate Chip Cookies", "line": "chocolate chips", "any_of": ["soy", "milk", "dairy", "lecithin"]},
+    {"id": "caesar_parmesan", "recipe": "Caesar Salad", "line": "shaved parmesan", "any_of": ["milk", "dairy", "lactose"]},
+    {"id": "caesar_croutons", "recipe": "Caesar Salad", "line": "croutons", "any_of": ["wheat", "gluten", "bread"]}
+  ]
+}

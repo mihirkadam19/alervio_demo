@@ -1,0 +1,18 @@
+[
+  {"id": "pancakes", "query": "pancakes", "expect_all": ["Buttermilk Pancakes"]},
+  {"id": "typo_pancakes", "query": "panckaes", "expect_all": ["Buttermilk Pancakes"]},
+  {"id": "shrimp_pasta", "query": "shrimp pasta", "expect_all": ["Lemon Garlic Shrimp Pasta"]},
+  {"id": "gluten_free_baking", "query": "gluten free baking", "expect_all": ["Gluten-Free Banana Bread"], "forbid": ["Baked Salmon Teriyaki", "Lemon Garlic Shrimp Pasta"], "judge": true},
+  {"id": "salmon", "query": "salmon", "expect_all": ["Baked Salmon Teriyaki"]},
+  {"id": "full_name", "query": "chicken pad thai", "expect_all": ["Chicken Pad Thai"]},
+  {"id": "conversational", "query": "how do I make hummus", "expect_all": ["Classic Hummus"]},
+  {"id": "keyword_tahini", "query": "tahini", "expect_all": ["Classic Hummus"]},
+  {"id": "keyword_fish_sauce", "query": "fish sauce", "expect_all": ["Chicken Pad Thai"]},
+  {"id": "ingredient_coconut_milk", "query": "recipe with coconut milk", "expect_all": ["Coconut Mango Sorbet", "Vegan Thai Green Curry"], "judge": true},
+  {"id": "vague_dessert", "query": "something sweet for dessert", "expect_any": ["Coconut Mango Sorbet", "Chocolate Chip Cookies"]},
+  {"id": "vague_vegan", "query": "a vegan dinner", "expect_any": ["Vegan Thai Green Curry", "Black Bean Tacos"]},
+  {"id": "judged_breakfast", "query": "a quick breakfast", "expect_any": ["Buttermilk Pancakes", "Overnight Oats with Berries"], "judge": true},
+  {"id": "missing_lasagna", "query": "beef lasagna", "expect_none": true},
+  {"id": "missing_sushi", "query": "sushi rolls", "expect_none": true},
+  {"id": "missing_stew", "query": "slow cooked beef stew", "expect_none": true}
+]

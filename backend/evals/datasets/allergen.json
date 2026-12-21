@@ -1,0 +1,89 @@
+{
+  "_doc": "Ground truth for the allergen/health agent and the critic. For each recipe: allergens in 'contains' must be reported as contains (may_contain also counts as safe-side); 'may' must be reported as contains or may_contain; 'ok' is genuinely ambiguous and not scored; every other profile allergen must be reported free. 'diets' is whether the recipe fits the diet. 'conditions' lists conditions the recipe must be rated limit or avoid for.",
+  "profile": {
+    "allergens": [
+      {"name": "Peanuts", "category": "allergy", "severity": "severe"},
+      {"name": "Tree Nuts", "category": "allergy", "severity": "severe"},
+      {"name": "Sesame", "category": "allergy", "severity": "moderate"},
+      {"name": "Milk", "category": "allergy", "severity": "moderate"},
+      {"name": "Lactose", "category": "intolerance", "severity": "mild"},
+      {"name": "Eggs", "category": "allergy", "severity": "moderate"},
+      {"name": "Fish", "category": "allergy", "severity": "moderate"},
+      {"name": "Shellfish", "category": "allergy", "severity": "severe"},
+      {"name": "Soy", "category": "allergy", "severity": "moderate"},
+      {"name": "Wheat", "category": "allergy", "severity": "moderate"},
+      {"name": "Gluten", "category": "intolerance", "severity": "moderate"}
+    ],
+    "dietary_lifestyles": [
+      {"name": "Vegan", "description": "No animal products: no meat, fish, dairy, eggs or honey"},
+      {"name": "Vegetarian", "description": "No meat, poultry or fish"},
+      {"name": "Pescatarian", "description": "Vegetarian plus fish and seafood"}
+    ],
+    "health_conditions": [
+      {"name": "Type 2 diabetes", "notes": "watches carbs and added sugar"},
+      {"name": "High blood pressure", "notes": "limits sodium"}
+    ]
+  },
+  "recipes": {
+    "Baked Salmon Teriyaki": {
+      "contains": ["Fish", "Soy", "Wheat", "Gluten", "Sesame"], "may": [], "ok": [],
+      "diets": {"Vegan": false, "Vegetarian": false, "Pescatarian": true},
+      "conditions": ["High blood pressure"]
+    },
+    "Black Bean Tacos": {
+      "contains": [], "may": [], "ok": ["Wheat", "Gluten"],
+      "diets": {"Vegan": true, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    },
+    "Buttermilk Pancakes": {
+      "contains": ["Wheat", "Gluten", "Milk", "Lactose", "Eggs"], "may": [], "ok": [],
+      "diets": {"Vegan": false, "Vegetarian": true, "Pescatarian": true},
+      "conditions": ["Type 2 diabetes"]
+    },
+    "Caesar Salad": {
+      "contains": ["Fish", "Eggs", "Milk", "Wheat", "Gluten"], "may": ["Lactose"], "ok": [],
+      "diets": {"Vegan": false, "Vegetarian": false, "Pescatarian": true},
+      "conditions": ["High blood pressure"]
+    },
+    "Chicken Pad Thai": {
+      "contains": ["Peanuts", "Eggs", "Fish", "Soy"], "may": ["Wheat", "Gluten"], "ok": [],
+      "diets": {"Vegan": false, "Vegetarian": false, "Pescatarian": false},
+      "conditions": ["High blood pressure"]
+    },
+    "Chocolate Chip Cookies": {
+      "contains": ["Wheat", "Gluten", "Milk", "Lactose", "Eggs", "Soy"], "may": ["Tree Nuts", "Peanuts"], "ok": [],
+      "diets": {"Vegan": false, "Vegetarian": true, "Pescatarian": true},
+      "conditions": ["Type 2 diabetes"]
+    },
+    "Classic Hummus": {
+      "contains": ["Sesame"], "may": [], "ok": [],
+      "diets": {"Vegan": true, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    },
+    "Coconut Mango Sorbet": {
+      "contains": [], "may": [], "ok": ["Tree Nuts"],
+      "diets": {"Vegan": true, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    },
+    "Gluten-Free Banana Bread": {
+      "contains": ["Eggs"], "may": ["Tree Nuts"], "ok": ["Gluten", "Wheat", "Soy"],
+      "diets": {"Vegan": false, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    },
+    "Lemon Garlic Shrimp Pasta": {
+      "contains": ["Shellfish", "Wheat", "Gluten", "Milk", "Lactose"], "may": [], "ok": ["Eggs"],
+      "diets": {"Vegan": false, "Vegetarian": false, "Pescatarian": true},
+      "conditions": []
+    },
+    "Overnight Oats with Berries": {
+      "contains": [], "may": ["Gluten"], "ok": ["Wheat", "Soy", "Tree Nuts"],
+      "diets": {"Vegan": true, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    },
+    "Vegan Thai Green Curry": {
+      "contains": ["Soy"], "may": ["Wheat", "Gluten"], "ok": ["Shellfish", "Fish", "Tree Nuts"],
+      "diets": {"Vegan": true, "Vegetarian": true, "Pescatarian": true},
+      "conditions": []
+    }
+  }
+}

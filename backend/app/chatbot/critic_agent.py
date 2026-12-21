@@ -227,7 +227,7 @@ def _merge(
     return merged, corrections
 
 
-def _audit(hits: list[RecipeHit], review: Review) -> tuple[dict[str, list[str]], int, int]:
+def audit_ingredients(hits: list[RecipeHit], review: Review) -> tuple[dict[str, list[str]], int, int]:
     """Ingredient coverage, checked in code. Returns report lines per recipe, lines reviewed, lines total."""
     by_review = {norm(r.recipe_name): r for r in review.recipes}
     lines: dict[str, list[str]] = {}
@@ -255,6 +255,18 @@ def _audit(hits: list[RecipeHit], review: Review) -> tuple[dict[str, list[str]],
     return lines, reviewed_total, total
 
 
+async def critique(
+    hits: list[RecipeHit], profile: Optional[dict], analysis: Analysis
+) -> tuple[Review, Analysis, dict[str, list[str]]]:
+    """Audit an analysis. Returns the critic's review, the merged analysis and the corrections made."""
+    allergens, diets, conditions = profile_lists(profile)
+    review = await _llm().ainvoke(
+        [SystemMessage(PROMPT), HumanMessage(_request(hits, analysis, allergens, diets, conditions))]
+    )
+    merged, corrections = _merge(analysis, review, allergens, diets, conditions)
+    return review, merged, corrections
+
+
 async def finalize(hits: list[RecipeHit], profile: Optional[dict], analysis: Optional[dict]) -> str:
     """Audit the analysis and return the final tool result (recipes plus report) for the chatbot."""
     recipes = format_recipes(hits)
@@ -275,13 +287,9 @@ async def finalize(hits: list[RecipeHit], profile: Optional[dict], analysis: Opt
         )
 
     base = Analysis.model_validate(analysis)
-    allergens, diets, conditions = profile_lists(profile)
     try:
-        review = await _llm().ainvoke(
-            [SystemMessage(PROMPT), HumanMessage(_request(hits, base, allergens, diets, conditions))]
-        )
-        merged, corrections = _merge(base, review, allergens, diets, conditions)
-        audit, reviewed, total = _audit(hits, review)
+        review, merged, corrections = await critique(hits, profile, base)
+        audit, reviewed, total = audit_ingredients(hits, review)
         extras = {k: corrections.get(k, []) + audit.get(k, []) for k in {*corrections, *audit}}
         n = sum(len(v) for v in corrections.values())
         log.info(
