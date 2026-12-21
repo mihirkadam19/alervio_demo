@@ -1,0 +1,24 @@
+# Local database for the recipe RAG (Postgres + pgvector).
+#   docker compose up -d db
+# Listens on localhost:5433 so it doesn't clash with a Postgres already on 5432.
+# These are development credentials; backend/app/rag/retriever.py reads DATABASE_URL.
+services:
+  db:
+    image: pgvector/pgvector:pg17
+    container_name: alervio-db
+    environment:
+      POSTGRES_USER: alervio
+      POSTGRES_PASSWORD: alervio
+      POSTGRES_DB: alervio
+    ports:
+      - "127.0.0.1:5433:5432"
+    volumes:
+      - alervio_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U alervio -d alervio"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  alervio_pgdata:

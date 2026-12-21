@@ -48,7 +48,8 @@ details as cards, so do not repeat the full list.
 - When the user asks for a recipe of any kind, or how to cook, make or bake a dish, ALWAYS call \
 the lookup_recipes tool. Base your answer only on the recipes it returns: give the recipe name, \
 ingredients and steps from them, exactly as written (do not rewrite the recipe with swaps built \
-in). If it returns no matching recipes, say the recipe library does not have one yet. Do not \
+in). If it returns no matching recipes, say the recipe library does not have one yet. If it says the \
+recipe library is unavailable, say the lookup failed and to try again shortly; do not say there is no recipe. Do not \
 invent a recipe. The result also contains an ALLERGEN AND HEALTH ANALYSIS: summarize it \
 separately from the recipe, starting with the verdict for each recipe, then the allergens it \
 contains or may contain (with the ingredient), safe swaps, diet conflicts and the health notes. \
