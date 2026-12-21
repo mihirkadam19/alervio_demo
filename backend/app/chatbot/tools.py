@@ -11,29 +11,36 @@ from langchain_core.tools import tool
 
 log = logging.getLogger(__name__)
 
-PLACES_BASE = "https://maps.googleapis.com/maps/api/place"
+PLACES_URL = "https://places.googleapis.com/v1"
+FIELD_MASK = ",".join(
+    f"places.{f}"
+    for f in (
+        "id", "displayName", "formattedAddress", "rating", "userRatingCount",
+        "currentOpeningHours.openNow", "location", "photos",
+    )
+)
 PLACEHOLDER_IMAGE = "https://via.placeholder.com/600x240?text=No+image+available"
 LAT_LNG_RE = re.compile(r"^-?\d+(\.\d+)?\s*,\s*-?\d+(\.\d+)?$")
 
 
 def _to_restaurant(r: dict[str, Any], api_key: str) -> dict[str, Any]:
-    """Map a raw Places result to the shape the frontend RestaurantCard expects."""
-    open_now = (r.get("opening_hours") or {}).get("open_now")
-    loc = (r.get("geometry") or {}).get("location") or {}
+    """Map a Places API (New) result to the shape the frontend RestaurantCard expects."""
+    open_now = (r.get("currentOpeningHours") or {}).get("openNow")
+    loc = r.get("location") or {}
     photos = r.get("photos") or []
     return {
-        "name": r.get("name") or "Unnamed Restaurant",
-        "address": r.get("formatted_address") or r.get("vicinity") or "",
+        "name": (r.get("displayName") or {}).get("text") or "Unnamed Restaurant",
+        "address": r.get("formattedAddress") or "",
         "rating": r.get("rating") or 0,
-        "reviews": r.get("user_ratings_total") or 0,
+        "reviews": r.get("userRatingCount") or 0,
         "openNow": "Unknown" if open_now is None else ("Open now" if open_now else "Closed now"),
-        "location": f"{loc.get('lat', '')}, {loc.get('lng', '')}",
+        "location": f"{loc.get('latitude', '')}, {loc.get('longitude', '')}",
         "imageSrc": (
-            f"{PLACES_BASE}/photo?maxwidth=600&photo_reference={photos[0]['photo_reference']}&key={api_key}"
+            f"{PLACES_URL}/{photos[0]['name']}/media?maxWidthPx=600&key={api_key}"
             if photos
             else PLACEHOLDER_IMAGE
         ),
-        "placeId": r.get("place_id"),
+        "placeId": r.get("id"),
     }
 
 
@@ -55,39 +62,41 @@ async def search_restaurants(
         log.warning("search_restaurants: GOOGLE_MAPS_API_KEY is not configured")
         return "Error: Google Maps API key is not configured.", None
 
+    what = f"{keyword} restaurants" if keyword else "restaurants"
+    body: dict[str, Any] = {"includedType": "restaurant", "maxResultCount": 10}
     if LAT_LNG_RE.match(location.strip()):
-        url = f"{PLACES_BASE}/nearbysearch/json"
-        params = {
-            "location": re.sub(r"\s+", "", location),
-            "radius": min(radius or 2000, 50000),
-            "type": "restaurant",
-            "key": api_key,
+        lat, lng = (float(x) for x in re.sub(r"\s+", "", location).split(","))
+        body["textQuery"] = what
+        body["locationBias"] = {
+            "circle": {
+                "center": {"latitude": lat, "longitude": lng},
+                "radius": float(min(radius or 2000, 50000)),
+            }
         }
-        if keyword:
-            params["keyword"] = keyword
     else:
-        url = f"{PLACES_BASE}/textsearch/json"
-        query = f"{keyword} restaurants in {location}" if keyword else f"restaurants in {location}"
-        params = {"query": query, "type": "restaurant", "key": api_key}
+        body["textQuery"] = f"{what} in {location}"
 
+    headers = {"X-Goog-Api-Key": api_key, "X-Goog-FieldMask": FIELD_MASK}
     try:
         async with httpx.AsyncClient(timeout=15) as client:
-            res = await client.get(url, params=params)
-        res.raise_for_status()
+            res = await client.post(f"{PLACES_URL}/places:searchText", json=body, headers=headers)
         data = res.json()
-    except httpx.HTTPError as e:
+    except (httpx.HTTPError, ValueError) as e:
         log.warning("search_restaurants: request to Google Places failed (%s)", type(e).__name__)
         return f"Error: failed to reach Google Places ({type(e).__name__}).", None
 
-    status = data.get("status")
-    if status == "ZERO_RESULTS":
+    if res.status_code != 200:
+        err = data.get("error") or {}
+        status = err.get("status") or res.status_code
+        log.warning("search_restaurants: Google Places returned %s", status)
+        return f"Error: Google Places returned {status}: {err.get('message', '')}".strip(), None
+
+    places = data.get("places") or []
+    if not places:
         log.info("search_restaurants: no results (keyword=%r)", keyword)
         return "No restaurants found for that search.", None
-    if status != "OK":
-        log.warning("search_restaurants: Google Places returned %s", status)
-        return f"Error: Google Places returned {status}: {data.get('error_message', '')}".strip(), None
 
-    restaurants = [_to_restaurant(r, api_key) for r in data.get("results", [])[:10]]
+    restaurants = [_to_restaurant(r, api_key) for r in places[:10]]
     log.info("search_restaurants: %d restaurant(s) (keyword=%r)", len(restaurants), keyword)
 
     # The model sees a compact summary (no image URLs, which embed the API key);
