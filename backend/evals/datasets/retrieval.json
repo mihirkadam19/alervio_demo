@@ -13,6 +13,11 @@
   {"id": "vague_vegan", "query": "a vegan dinner", "expect_any": ["Vegan Thai Green Curry", "Black Bean Tacos"]},
   {"id": "judged_breakfast", "query": "a quick breakfast", "expect_any": ["Buttermilk Pancakes", "Overnight Oats with Berries"], "judge": true},
   {"id": "missing_lasagna", "query": "beef lasagna", "expect_none": true},
-  {"id": "missing_sushi", "query": "sushi rolls", "expect_none": true},
-  {"id": "missing_stew", "query": "slow cooked beef stew", "expect_none": true}
+  {"id": "sushi_bowl", "query": "sushi rolls", "expect_any": ["Salmon Chirashi Bowl"]},
+  {"id": "beef_stew", "query": "slow cooked beef stew", "expect_all": ["Slow Cooker Beef Stew"]},
+  {"id": "kung_pao", "query": "kung pao chicken", "expect_all": ["Kung Pao Chicken"]},
+  {"id": "heart_healthy_fish", "query": "low sodium steamed fish", "expect_all": ["Steamed Cod with Lemon and Herbs"]},
+  {"id": "vegan_chocolate", "query": "vegan chocolate dessert", "expect_all": ["Chocolate Avocado Mousse"]},
+  {"id": "japanese_noodles", "query": "japanese ramen", "expect_all": ["Shoyu Ramen"]},
+  {"id": "missing_wellington", "query": "beef wellington", "expect_none": true}
 ]

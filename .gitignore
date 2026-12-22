@@ -46,3 +46,4 @@ __pycache__/
 
 # deepeval
 .deepeval/
+backend/evals/RUN_EVALS.md

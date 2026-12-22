@@ -6,7 +6,7 @@ const CHAT_BACKEND_URL = process.env.CHAT_BACKEND_URL || 'http://127.0.0.1:8000'
 
 export async function POST(req: NextRequest) {
   try {
-    const { input, profile } = await req.json();
+    const { input, profile, threadId } = await req.json();
     if (!input || typeof input !== 'string') {
       return Response.json({ error: 'Invalid input' }, { status: 400 });
     }
@@ -15,7 +15,11 @@ export async function POST(req: NextRequest) {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       // profile (UserProfile from src/types) is optional and forwarded as-is.
-      body: JSON.stringify(profile ? { input, profile } : { input }),
+      body: JSON.stringify({
+        input,
+        ...(profile ? { profile } : {}),
+        ...(typeof threadId === 'string' && threadId ? { thread_id: threadId } : {}),
+      }),
       signal: AbortSignal.timeout(60_000),
     });
 
@@ -25,7 +29,11 @@ export async function POST(req: NextRequest) {
       return Response.json({ error: detail }, { status: res.status >= 500 ? 502 : res.status });
     }
 
-    return Response.json({ text: data.text, restaurants: data.restaurants ?? undefined });
+    return Response.json({
+      text: data.text,
+      restaurants: data.restaurants ?? undefined,
+      threadId: data.thread_id,
+    });
   } catch (err: any) {
     return Response.json({ error: err?.message || 'Unexpected error' }, { status: 500 });
   }

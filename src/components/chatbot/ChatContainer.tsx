@@ -1,11 +1,63 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import ReactMarkdown, { type Components } from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { ChatMessage as ChatMessageType, UserProfile } from '@/types';
 import RestaurantContainer from './RestaurantContainer';
+
+const markdownComponents: Components = {
+  p: ({ children }) => <p className="mb-2 last:mb-0">{children}</p>,
+  h1: ({ children }) => <h1 className="text-base font-bold mt-3 mb-1 first:mt-0">{children}</h1>,
+  h2: ({ children }) => <h2 className="text-base font-semibold mt-3 mb-1 first:mt-0">{children}</h2>,
+  h3: ({ children }) => <h3 className="text-sm font-semibold mt-2 mb-1 first:mt-0">{children}</h3>,
+  ul: ({ children }) => <ul className="list-disc pl-5 mb-2 space-y-0.5">{children}</ul>,
+  ol: ({ children }) => <ol className="list-decimal pl-5 mb-2 space-y-0.5">{children}</ol>,
+  li: ({ children }) => <li className="pl-0.5">{children}</li>,
+  strong: ({ children }) => <strong className="font-semibold">{children}</strong>,
+  a: ({ href, children }) => (
+    <a href={href} target="_blank" rel="noopener noreferrer" className="text-alervio-primary underline">
+      {children}
+    </a>
+  ),
+  hr: () => <hr className="my-2 border-gray-200" />,
+  blockquote: ({ children }) => (
+    <blockquote className="border-l-2 border-gray-300 pl-3 my-2 text-gray-600">{children}</blockquote>
+  ),
+  code: ({ children, className }) =>
+    className ? (
+      <code className={`${className} block bg-gray-100 rounded p-2 my-2 overflow-x-auto text-xs`}>{children}</code>
+    ) : (
+      <code className="bg-gray-100 rounded px-1 py-0.5 text-xs">{children}</code>
+    ),
+  table: ({ children }) => (
+    <div className="overflow-x-auto my-2">
+      <table className="text-xs border-collapse">{children}</table>
+    </div>
+  ),
+  th: ({ children }) => <th className="border border-gray-200 bg-gray-50 px-2 py-1 text-left font-semibold">{children}</th>,
+  td: ({ children }) => <td className="border border-gray-200 px-2 py-1">{children}</td>,
+};
+
+function ThinkingIndicator() {
+  return (
+    <div className="flex flex-col items-start" role="status" aria-live="polite">
+      <div className="bg-white text-gray-500 rounded-lg px-3 py-2 shadow-sm flex items-center gap-1 text-sm">
+        <span>Thinking</span>
+        {[0, 150, 300].map(delay => (
+          <span
+            key={delay}
+            className="inline-block w-1 h-1 rounded-full bg-gray-400 animate-bounce"
+            style={{ animationDelay: `${delay}ms` }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
 
 interface ChatBotProps {
   profile?: UserProfile | null;
@@ -23,6 +75,8 @@ export function ChatBot({ profile }: ChatBotProps) {
   const [input, setInput] = useState('');
   const [isSending, setIsSending] = useState(false);
   const endRef = useRef<HTMLDivElement | null>(null);
+  // Conversation id issued by the backend; sent back so it remembers earlier messages.
+  const threadIdRef = useRef<string | null>(null);
 
   const scrollToBottom = () => {
     endRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -30,7 +84,7 @@ export function ChatBot({ profile }: ChatBotProps) {
 
   useEffect(() => {
     scrollToBottom();
-  }, [messages.length]);
+  }, [messages.length, isSending]);
 
   const handleSend = async () => {
     const trimmed = input.trim();
@@ -51,9 +105,14 @@ export function ChatBot({ profile }: ChatBotProps) {
       const res = await fetch('/proxy/chat', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(profile ? { input: trimmed, profile } : { input: trimmed })
+        body: JSON.stringify({
+          input: trimmed,
+          ...(profile ? { profile } : {}),
+          ...(threadIdRef.current ? { threadId: threadIdRef.current } : {})
+        })
       });
       const data = await res.json();
+      if (data?.threadId) threadIdRef.current = data.threadId;
       console.log('Chat response data:', data);
       console.log('Restaurants in response:', data?.restaurants);
       const assistantMessage: ChatMessageType = {
@@ -95,7 +154,15 @@ export function ChatBot({ profile }: ChatBotProps) {
             {messages.map(m => (
               <div key={m.id} className={`flex flex-col ${m.type === 'user' ? 'items-end' : 'items-start'}`}>
                 <div className={`${m.type === 'user' ? 'bg-alervio-primary text-white' : 'bg-white text-gray-800'} rounded-lg px-3 py-2 shadow-sm max-w-[80%]`}>
-                  <div className="text-sm whitespace-pre-wrap">{m.content}</div>
+                  {m.type === 'user' ? (
+                    <div className="text-sm whitespace-pre-wrap">{m.content}</div>
+                  ) : (
+                    <div className="text-sm break-words">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {m.content}
+                      </ReactMarkdown>
+                    </div>
+                  )}
                 </div>
                 {m.restaurants && m.restaurants.length > 0 && (
                   <div className="mt-2 w-full max-w-[90%]">
@@ -104,6 +171,7 @@ export function ChatBot({ profile }: ChatBotProps) {
                 )}
               </div>
             ))}
+            {isSending && <ThinkingIndicator />}
             <div ref={endRef} />
           </div>
 
