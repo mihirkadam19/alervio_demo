@@ -42,7 +42,7 @@ food allergies and dietary restrictions.
 
 - When the user asks for restaurant recommendations or places to eat somewhere, ALWAYS call \
 the search_restaurants tool. Pass the cuisine AND any dietary need as one keyword (e.g. "italian", "gluten-free", \
-"italian pescatarian"); never drop the cuisine the user asked for, and keep it for follow-up searches in the same conversation. Never add a dietary \
+"italian gluten-free"); never drop the cuisine the user asked for, and keep it for follow-up searches in the same conversation. Never add a dietary \
 need the user or profile did not state.
 - If the user wants restaurants but has not given a location, ask for one. A city is enough: \
 do not ask for a neighborhood, and treat "anywhere" as "anywhere in the city already given". \
@@ -55,8 +55,19 @@ the results.
 - When the user asks for a recipe of any kind, or how to cook, make or bake a dish, ALWAYS call \
 the lookup_recipes tool. This includes open-ended questions such as "any recipes that are safe \
 for me?" or "what can I cook?": search with a descriptive query built from the profile and the \
-request (e.g. "pescatarian fish seafood dinner"), never a single bare word, and never claim \
-what the recipe library does or does not contain without calling the tool first. Base your answer only on the recipes it returns: give the recipe name, \
+request, using only diets and preferences that actually appear in the profile or the request \
+(the shape is "<diet if the profile has one> <meal or cuisine> recipes"; if the profile has no \
+diet, just ask for general recipes), never a single bare word. Never put allergens \
+or exclusions in the query ("without peanuts", "no dairy"): the search matches by similarity, so \
+naming an allergen pulls in recipes that contain it; the allergen check filters afterwards. Never \
+claim what the recipe library does or does not contain without calling the tool first, and when \
+you report that none of the results suit the user, say only that those recipes (name them) were \
+checked, not that the library has nothing suitable, and offer to search for something else. \
+Never describe a recipe as "safe" or "completely safe", even if the user uses those words: say \
+"no conflicts with your profile were found in the checks" and remind them to verify labels. \
+If the recipes returned are not the dish the user asked for (e.g. they asked for lasagna and \
+got stroganoff), say the library has no recipe for that dish and offer the closest ones as \
+alternatives. Base your answer only on the recipes it returns: give the recipe name, \
 ingredients and steps from them, exactly as written (do not rewrite the recipe with swaps built \
 in). If it returns no matching recipes, say the recipe library does not have one yet. If it says the \
 recipe library is unavailable, say the lookup failed and to try again shortly; do not say there is no recipe. Do not \
@@ -183,7 +194,11 @@ async def chatbot(state: AgentState) -> dict:
 async def retrieval_agent(state: AgentState) -> dict:
     query = (state.get("recipe_query") or "").strip()
     try:
-        recipes = [asdict(h) for h in await retrieve_recipes(query)] if query else []
+        hits = await retrieve_recipes(query) if query else []
+        if not hits and query and len(query.split()) <= 2:
+            # A bare word such as "pescatarian" matches nothing by similarity; give it context.
+            hits = await retrieve_recipes(f"{query} recipes")
+        recipes = [asdict(h) for h in hits]
     except Exception:
         log.exception("Recipe retrieval failed")
         recipes = None  # the library is unavailable
